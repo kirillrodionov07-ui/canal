@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>京杭大运河 · Путешествие вдоль канала</title>
+<meta name="claude:search" content="Красочная интерактивная карта Великого китайского канала (京杭大运河) от Пекина до Ханчжоу. Нажимаешь на город — карта плавно приближается и открывается цветная карточка с рисунком города, достопримечательностями, культурой и кухней: иероглифы и перевод на русский.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff3d6;--bg2:#ffd9a8;--ink:#33241a;--mute:#7a5f4a;--water:#1e9bd0;--land:#ffe9b8;--m1:#9fd175;--m2:#f4c26b;--card:#fffaf0;--line:#f0d9aa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1830;--bg2:#2b1f3d;--ink:#fbeedd;--mute:#c4b2a0;--water:#43c0f0;--land:#33284a;--m1:#2f6b4a;--m2:#7a5a2c;--card:#2a2140;--line:#473a66}}
+:root[data-theme="dark"]{--bg:#1d1830;--bg2:#2b1f3d;--ink:#fbeedd;--mute:#c4b2a0;--water:#43c0f0;--land:#33284a;--m1:#2f6b4a;--m2:#7a5a2c;--card:#2a2140;--line:#473a66}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;overflow:hidden}
+.app{display:flex;height:100%}
+.stage{position:relative;flex:1;min-width:0;background:radial-gradient(ellipse at 30% 25%,var(--bg),var(--bg2))}
+svg{width:100%;height:100%;display:block}
+#world{transform-origin:0 0;transition:transform 1.4s cubic-bezier(.65,0,.25,1)}
+.land{fill:var(--land)}.m1{fill:var(--m1)}.m2{fill:var(--m2)}
+.sea{fill:url(#sg)}
+.river{fill:none;stroke:#8fd3ee;stroke-width:8;stroke-linecap:round;opacity:.85}
+.canalbase{fill:none;stroke:var(--water);stroke-width:6;opacity:.45;stroke-linecap:round;stroke-linejoin:round}
+.canal{fill:none;stroke:url(#cg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-11}}
+.cloud{fill:#fff;opacity:.85;animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+.city{cursor:pointer;transition:opacity .8s}
+.chip{transition:transform .25s;transform-box:fill-box;transform-origin:center bottom}
+.city:hover .chip{transform:scale(1.18)}
+.ct{font-size:17px;font-weight:700;fill:#fff;pointer-events:none}
+.dim .city:not(.on){opacity:.15}
+.ttl{position:absolute;left:clamp(14px,3vw,32px);top:clamp(14px,3vw,28px);pointer-events:none;transition:opacity .6s}
+.ttl h1{margin:0;font-size:clamp(28px,4.4vw,48px);letter-spacing:.08em;background:linear-gradient(90deg,#d6453a,#e08a1e,#6a9f3a,#1fa38a,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl p{margin:4px 0 0;color:var(--mute);font:14px/1.4 system-ui,sans-serif}
+.open .ttl{opacity:0}
+.panel{width:0;overflow:hidden;background:var(--card);border-left:4px solid var(--cc,#d6453a);transition:width .9s cubic-bezier(.65,0,.25,1),height .9s cubic-bezier(.65,0,.25,1);flex:none}
+.open .panel{width:min(430px,46vw)}
+.inner{width:min(430px,46vw);height:100%;overflow-y:auto;box-sizing:border-box;opacity:0;transform:translateY(14px);transition:opacity .6s .7s,transform .6s .7s}
+.open .inner{opacity:1;transform:none}
+.hero{background:linear-gradient(180deg,var(--cc),color-mix(in srgb,var(--cc) 30%,#fff))}
+.hero svg{height:auto;display:block}
+.hd{padding:14px 26px 12px;background:var(--cc);color:#fff}
+.num{font:12px system-ui,sans-serif;letter-spacing:.2em;opacity:.85}
+.zh{font-size:54px;margin:0;line-height:1.1}
+.ru{font:600 15px system-ui,sans-serif;margin-top:2px}
+.body{padding:4px 26px 18px}
+.sec{margin:14px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--cc) 11%,var(--card));border-left:5px solid var(--cc)}
+.sec h3{margin:0 0 6px;font:700 12px system-ui,sans-serif;letter-spacing:.14em;color:var(--cc);text-transform:uppercase}
+.sec .a{font-size:21px;line-height:1.4}
+.sec .c{font:14px/1.4 system-ui,sans-serif;color:var(--mute);margin-bottom:8px}
+.nav{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 4px}
+button{font:600 14px system-ui,sans-serif;border:2px solid var(--cc);background:transparent;color:var(--cc);border-radius:999px;padding:9px 16px;cursor:pointer;transition:.2s}
+button:hover{background:var(--cc);color:#fff}
+.nav .x{margin-left:auto;background:var(--cc);color:#fff}
+@media (max-width:760px){
+.app{flex-direction:column}
+.panel{width:100%;height:0;border-left:0;border-top:4px solid var(--cc,#d6453a)}
+.open .panel{width:100%;height:58%}
+.inner{width:100%}
+.hd{padding:10px 18px}.body{padding:4px 18px 14px}
+.zh{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="stage">
+<svg viewBox="0 0 600 720" preserveAspectRatio="xMidYMid meet">
+<defs>
+<linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ea"/><stop offset="1" stop-color="#3d7fe0"/></linearGradient>
+<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6453a"/><stop offset=".3" stop-color="#e08a1e"/><stop offset=".5" stop-color="#6a9f3a"/><stop offset=".75" stop-color="#1fa38a"/><stop offset="1" stop-color="#2f7fd0"/></linearGradient>
+<path id="cl" d="M0,20 Q-10,20 -10,10 Q-10,0 2,2 Q6,-10 20,-6 Q30,-14 40,-4 Q54,-4 52,10 Q52,20 42,20 Z"/>
+</defs>
+<g id="world">
+<rect x="-300" y="-300" width="1200" height="1300" class="land"/>
+<path class="m1" d="M60,170 l35,-60 l35,60z M105,170 l30,-45 l30,45z"/><path class="m2" d="M150,250 l30,-50 l30,50z"/>
+<path class="m1" d="M80,440 l40,-65 l40,65z M130,440 l30,-45 l30,45z"/><path class="m2" d="M360,420 l25,-40 l25,40z"/>
+<path class="m1" d="M300,640 l35,-55 l35,55z"/><path class="m2" d="M100,650 l35,-55 l35,55z M150,650 l25,-40 l25,40z"/>
+<path class="sea" d="M600,0 L350,0 Q335,90 370,150 Q420,230 450,300 Q480,400 560,470 Q590,500 600,520 L600,720 L560,720 L545,660 L540,640 Z"/>
+<path class="river" d="M-100,300 Q230,250 330,275 Q470,305 600,200"/>
+<path class="river" d="M-100,480 Q300,500 440,548 Q540,575 600,560"/>
+<use href="#cl" class="cloud" x="90" y="40"/><use href="#cl" class="cloud" x="380" y="230" style="animation-delay:-8s"/><use href="#cl" class="cloud" x="60" y="500" style="animation-delay:-14s"/><use href="#cl" class="cloud" x="330" y="680" style="animation-delay:-5s"/><use href="#cl" class="cloud" x="200" y="190" style="animation-delay:-11s"/>
+<path id="route" class="canalbase" d="M264,66 L312,114 Q300,230 276,336 Q330,420 444,516 L516,582 L492,642"/>
+<path class="canal" d="M264,66 L312,114 Q300,230 276,336 Q330,420 444,516 L516,582 L492,642"/>
+<text font-size="22" text-anchor="middle" dy="7">⛵<animateMotion dur="26s" repeatCount="indefinite"><mpath href="#route"/></animateMotion></text>
+<g id="cities"></g>
+</g>
+</svg>
+<div class="ttl"><h1>京杭大运河</h1><p>Великий канал: Пекин — Ханчжоу<br>Нажми на город ✦ 点击城市</p></div>
+</div>
+<aside class="panel" id="panel"><div class="inner" id="inner"></div></aside>
+</div>
+<script>
+function cl(x,y,s){return '<path transform="translate('+x+','+y+') scale('+s+')" d="M0,20 Q-10,20 -10,10 Q-10,0 2,2 Q6,-10 20,-6 Q30,-14 40,-4 Q54,-4 52,10 Q52,20 42,20 Z" fill="#fff" opacity=".85"/>'}
+function scene(inner){return '<svg viewBox="0 0 400 170">'+cl(20,18,1)+cl(290,34,.8)+cl(180,8,.6)+inner+'</svg>'}
+var W='<rect y="128" width="400" height="42" fill="#2b88b8"/><path d="M0,140 Q50,134 100,140 T200,140 T300,140 T400,140" stroke="#8fd3ee" stroke-width="3" fill="none"/>';
+var SC=[
+scene('<path d="M20,128 l50,-60 l50,60z M290,128 l60,-70 l60,70z" fill="#6fa86a"/><rect y="124" width="400" height="46" fill="#7fb56a"/><rect x="150" y="90" width="100" height="36" fill="#c8392e"/><rect x="190" y="104" width="20" height="22" fill="#2d2a3a"/><path d="M130,92 L270,92 L248,72 L152,72z" fill="#2d2a3a"/><rect x="166" y="56" width="68" height="16" fill="#c8392e"/><path d="M146,58 L254,58 L232,38 L168,38z" fill="#2d2a3a"/><path d="M196,38 l4,-14 l4,14z" fill="#f2b632"/>'),
+scene(W+'<path d="M0,128 H400" stroke="#8a7a68" stroke-width="6"/><circle cx="200" cy="74" r="50" fill="none" stroke="#fff" stroke-width="5"/><circle cx="200" cy="74" r="30" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M200,24V124M150,74H250M165,39L235,109M235,39L165,109" stroke="#fff" stroke-width="2"/><path d="M185,128 L200,74 L215,128z" fill="#fff" opacity=".8"/>'),
+scene('<path d="M0,110 l60,-50 l60,50 l70,-40 l70,40 l60,-60 l80,60z" fill="#6fa86a"/>'+W+'<path d="M40,140 l10,-30 M52,140 l-6,-26 M340,140 l8,-34 M352,140 l-8,-28" stroke="#4d7a3a" stroke-width="3"/><path d="M130,138 L290,138 L270,154 L150,154z" fill="#8a4a2b"/><path d="M210,138 V80 L260,128z" fill="#fff"/>'),
+scene(W+'<path d="M40,128 V100 Q120,40 200,100 Q280,40 360,100 V128z" fill="#e8d8c0"/><path d="M40,100 Q120,40 200,100 Q280,40 360,100" stroke="#8a4a2b" stroke-width="6" fill="none"/><path d="M80,128 Q120,100 160,128 M240,128 Q280,100 320,128" fill="#2b88b8"/><path d="M20,128 V50 M20,50 q-10,40 -12,60 M20,50 q12,40 14,60 M380,128 V54 M380,54 q-10,40 -12,60 M380,54 q12,40 14,60" stroke="#4d9a4a" stroke-width="4" fill="none"/>'),
+scene('<rect y="124" width="400" height="46" fill="#2b88b8"/><rect x="60" y="86" width="280" height="40" fill="#fffaf0"/><rect x="60" y="82" width="280" height="6" fill="#2d2a3a"/><path d="M130,86 Q160,86 172,64 L200,34 L228,64 Q240,86 270,86z" fill="#2d2a3a"/><path d="M130,86 Q160,86 172,64 M270,86 Q240,86 228,64" stroke="#f2b632" stroke-width="3" fill="none"/><rect x="176" y="88" width="6" height="38" fill="#c8392e"/><rect x="218" y="88" width="6" height="38" fill="#c8392e"/><path d="M40,128 V60 q-14,30 -16,60 M40,128 q10,-40 14,-58 M360,128 V64 q-12,30 -14,58 M360,128 q10,-40 14,-56" stroke="#4d9a4a" stroke-width="4" fill="none"/>'),
+scene('<path d="M0,128 l70,-70 l80,70 M250,128 l60,-60 l90,60z" fill="#6fa86a"/><path d="M320,68 v-30 h8 v30z M316,50 h16 M318,42 h12" stroke="#8a4a2b" stroke-width="4"/>'+W+'<path d="M60,130 V110 Q130,60 200,110 Q270,60 340,110 V130z" fill="#cfc6b8"/><path d="M110,130 Q130,104 150,130 M180,130 Q200,100 220,130 M250,130 Q270,104 290,130" fill="#2b88b8"/><path d="M60,110 Q130,60 200,110 Q270,60 340,110" stroke="#8a7a68" stroke-width="5" fill="none"/>')];
+var C=[
+{zh:"北京",col:"#d6453a",ru:"Пекин — северная точка канала",x:264,y:66,
+ s:[["通州大运河森林公园","лесопарк Великого канала в Тунчжоу"],["什刹海","озёра Шичахай"]],
+ c:["京剧","Пекинская опера"],f:["北京烤鸭","утка по-пекински"]},
+{zh:"天津",col:"#e08a1e",ru:"Тяньцзинь — морские ворота столицы",x:312,y:114,
+ s:[["天津之眼","колесо обозрения «Глаз Тяньцзиня»"],["古文化街","улица древней культуры"]],
+ c:["相声","сяншэн — комический диалог"],f:["狗不理包子","баоцзы «Гоубули»"]},
+{zh:"济宁",col:"#5f9a2f",ru:"Цзинин — родина Конфуция и Мэн-цзы",x:276,y:336,
+ s:[["南旺分水枢纽","водораздельный узел Наньван"],["微山湖","озеро Вэйшань"]],
+ c:["孔孟之乡","край Конфуция и Мэн-цзы"],f:["微山湖鱼","рыба с озера Вэйшань"]},
+{zh:"扬州",col:"#9b5cd0",ru:"Янчжоу — город соли и садов",x:444,y:516,
+ s:[["瘦西湖","Тощее озеро Шоуси"],["个园","сад Гэюань"]],
+ c:["盐商文化","культура соляных купцов"],f:["扬州炒饭","жареный рис по-янчжоуски"]},
+{zh:"苏州",col:"#14a085",ru:"Сучжоу — город садов и воды",x:516,y:582,
+ s:[["拙政园","сад скромного чиновника"],["平江路","улица Пинцзян у канала"]],
+ c:["昆曲、苏绣","опера куньцюй, сучжоуская вышивка"],f:["松鼠鳜鱼","рыба «белка»"]},
+{zh:"杭州",col:"#2f7fd0",ru:"Ханчжоу — южная точка канала",x:492,y:642,
+ s:[["拱宸桥","мост Гунчэньцяо"],["西湖","озеро Сиху"]],
+ c:["茶文化（龙井）","чайная культура (лунцзин)"],f:["东坡肉","свинина по-дунпо"]}];
+var app=document.getElementById("app"),panel=document.getElementById("panel"),world=document.getElementById("world"),cg=document.getElementById("cities"),inner=document.getElementById("inner"),cur=-1,NS="http://www.w3.org/2000/svg";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+C.forEach(function(c,i){
+ var g=el("g",{"class":"city"},cg);c.g=g;
+ var k=el("g",{"class":"chip"},g);
+ el("path",{d:"M"+(c.x-24)+","+(c.y-26)+"h48a6,6 0 0 1 6,6v18a6,6 0 0 1 -6,6h-18l-6,7l-6,-7h-18a6,6 0 0 1 -6,-6v-18a6,6 0 0 1 6,-6z",fill:c.col,stroke:"#fff","stroke-width":2},k);
+ var t=el("text",{"class":"ct",x:c.x,y:c.y-7,"text-anchor":"middle"},k);t.textContent=c.zh;
+ g.addEventListener("click",function(){go(i)});
+});
+function row(a){return '<div class="a">'+a[0]+'</div><div class="c">'+a[1]+'</div>'}
+function go(i){
+ var c=C[i],s=3;cur=i;
+ world.style.transform="translate("+(300-s*c.x)+"px,"+(360-s*(c.y-12))+"px) scale("+s+")";
+ panel.style.setProperty("--cc",c.col);
+ app.classList.add("open","dim");
+ C.forEach(function(d,j){d.g.classList.toggle("on",j===i)});
+ inner.innerHTML='<div class="hero">'+SC[i]+'</div><div class="hd"><div class="num">'+(i+1)+' / '+C.length+'</div><div class="zh">'+c.zh+'</div><div class="ru">'+c.ru+'</div></div><div class="body">'+
+ '<div class="sec"><h3>🏯 景 · Достопримечательности</h3>'+c.s.map(row).join("")+'</div>'+
+ '<div class="sec"><h3>🎭 文化 · Культура</h3>'+row(c.c)+'</div>'+
+ '<div class="sec"><h3>🥢 美食 · Кухня</h3>'+row(c.f)+'</div>'+
+ '<div class="nav"><button id="pv">←</button><button id="nx">→</button><button class="x" id="closeBtn">✕</button></div></div>';
+ inner.scrollTop=0;
+ document.getElementById("pv").onclick=function(){go((cur+C.length-1)%C.length)};
+ document.getElementById("nx").onclick=function(){go((cur+1)%C.length)};
+ document.getElementById("closeBtn").onclick=back;
+}
+function back(){cur=-1;world.style.transform="translate(0px,0px) scale(1)";app.classList.remove("open","dim")}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")back();if(cur>=0&&e.key==="ArrowRight")go((cur+1)%C.length);if(cur>=0&&e.key==="ArrowLeft")go((cur+C.length-1)%C.length)});
+</script>
+</body>
+</html>
